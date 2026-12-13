@@ -1,0 +1,46 @@
+pipeline {
+    agent any
+
+    environment {
+        REPO_URL = 'https://github.com/alestr4cs/SomeBankingApp.git'
+        REPO_DIR = 'repo-build'
+    }
+
+    stages {
+        stage('Ensure Docker CLI') {
+            steps {
+                sh '''
+                    if ! command -v docker >/dev/null 2>&1; then
+                        apt-get update && apt-get install -y --no-install-recommends docker.io && rm -rf /var/lib/apt/lists/*
+                    fi
+                    docker --version
+                '''
+            }
+        }
+
+        stage('Clone Repository') {
+            steps {
+                sh '''
+                    rm -rf "${REPO_DIR}"
+                    git clone --depth 1 "${REPO_URL}" "${REPO_DIR}"
+                '''
+            }
+        }
+
+        stage('Build Frontend Image') {
+            steps {
+                sh '''
+                    docker build -t somebanking-frontend:jenkins "${REPO_DIR}/frontend"
+                '''
+            }
+        }
+
+        stage('Build Backend Image') {
+            steps {
+                sh '''
+                    docker build -t somebanking-backend:jenkins "${REPO_DIR}/backend"
+                '''
+            }
+        }
+    }
+}
