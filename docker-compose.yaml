@@ -1,0 +1,27 @@
+services:
+  backend:
+    image: somebanking-backend:latest
+    container_name: banking-backend
+    networks:
+      - banking-net
+
+  frontend:
+    image: somebanking-frontend:latest
+    container_name: banking-frontend
+    networks:
+      - banking-net
+
+  proxy:
+    image: somebanking-proxy:latest
+    container_name: banking-proxy
+    ports:
+      - "8080:80"
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - banking-net
+
+networks:
+  banking-net:
+    driver: bridge
