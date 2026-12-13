@@ -1,7 +1,7 @@
 FROM node:22-alpine AS build
 WORKDIR /tmp/repo
 RUN apk add --no-cache git
-RUN git clone --depth 1 https://github.com/mmenapace/SomeBankingApp.git .
+RUN git clone --depth 1 -b develop https://github.com/mmenapace/SomeBankingApp.git .
 WORKDIR /tmp/repo/frontend
 RUN npm ci
 RUN npm run build
